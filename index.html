@@ -1349,6 +1349,7 @@ function fill(str, key) {  let n = 0;
   return str.replace(/\[(.+?)\]/g, (m, w) => { const k = key + '-' + (n++), show = ui.rev[k]; return `<button class="blank${show ? ' show' : ''}" data-act="reveal" data-k="${k}">${show ? w : cho(w)}</button>`; });
 }
 function qList(m, locked) {
+  if (state.review) locked = false; // 복습 모드: 위의 관찰·예측·표를 안 해도 문제를 바로 풀어요
   const [qs, recf] = QS[m], rec = recf();
   return qs.map((q, i) => {
     const r = rec[i] || { no: [] }, f = ui.fb[m + i];
@@ -1434,21 +1435,21 @@ function viewM1() {
   const ok = seenAll('m1');
   return missionPage(0, '☀ 임무 1. 태양의 표면', `<h3>🔭 관측하기</h3><p class="muted">태양을 눌러 온도를 재고, ▶ 8일 동안 관측으로 흑점이 움직이는 모습을 보세요. 🔍 확대를 누르면 광구를 가까이에서 볼 수 있어요.</p>${checklist('m1')}
 <div class="boxq"><b>💡 관측 요령</b><ul style="margin:6px 0 0 18px;padding:0"><li>🌐 경선·위선을 켜면 태양 표면에 그린 선도 흑점과 함께 움직여요.</li><li>👣 처음 위치를 켜면 처음에 흑점이 있던 자리가 점선으로 남아요.</li><li>🧭 화면의 동쪽·서쪽은 지구에서 태양을 바라볼 때의 방향이에요. 지구는 서 → 동으로 자전하는데 흑점은 왜 동 → 서로 움직일까요? 🧭 자전 방향을 눌러 보세요.</li><li>🔍 확대에서 흑점(가운데 검은 곳)과 그 주변을 각각 눌러 보세요.</li></ul></div>
-<h3>📝 탐사 보고서</h3>${ok ? '' : '<p class="fb bad">관측을 먼저 마치면 문제를 풀 수 있어요.</p>'}${qList('m1', !ok)}`);
+<h3>📝 탐사 보고서</h3>${ok ? '' : (state.review ? '' : '<p class="fb bad">관측을 먼저 마치면 문제를 풀 수 있어요.</p>')}${qList('m1', !ok)}`);
 }
 function viewM2() {
   const po = predOk('m2'), ok = po && seenAll('m2'), sd = sortDone();
-  const cards = `<div class="sort">${SORT.map(([nm, c, k], i) => { const r = state.m2.s[i] || { no: [] }; return `<div class="scard${r.ok ? ' ok' : ''}">${icoSVG(k)}<span class="nm">${nm}</span><div class="opts">${CATS.map((t, j) => `<button class="opt${r.no.includes(j) ? ' no' : ''}${r.ok && j === c ? ' sel' : ''}" data-act="sort" data-i="${i}" data-j="${j}"${!ok || r.ok ? ' disabled' : ''}>${t}</button>`).join('')}</div></div>`; }).join('')}</div>${ui.fb.sort ? `<div class="fb bad">${ui.fb.sort}</div>` : ''}`;
+  const cards = `<div class="sort">${SORT.map(([nm, c, k], i) => { const r = state.m2.s[i] || { no: [] }; return `<div class="scard${r.ok ? ' ok' : ''}">${icoSVG(k)}<span class="nm">${nm}</span><div class="opts">${CATS.map((t, j) => `<button class="opt${r.no.includes(j) ? ' no' : ''}${r.ok && j === c ? ' sel' : ''}" data-act="sort" data-i="${i}" data-j="${j}"${!(ok || state.review) || r.ok ? ' disabled' : ''}>${t}</button>`).join('')}</div></div>`; }).join('')}</div>${ui.fb.sort ? `<div class="fb bad">${ui.fb.sort}</div>` : ''}`;
   return missionPage(1, '🌑 임무 2. 태양의 대기', `<h3>🔭 관측하기</h3>${predBox('m2')}
 ${po ? checklist('m2') + '<p class="muted">화면 아래 <b>보기</b>에서 🌑 개기 일식과 🔥 홍염·플레어를 바꿔 볼 수 있어요. 태양 활동을 바꿔 코로나 크기도 비교해 보세요.</p>' : ''}
-<h3>🗂 분류하기</h3>${ok ? '<p class="muted">각 카드가 어디에 속하는지 골라요.</p>' : '<p class="fb bad">예측하고 관측을 모두 마치면 분류할 수 있어요.</p>'}${cards}
-<h3>📝 탐사 보고서</h3>${ok && sd ? '' : '<p class="fb bad">분류를 모두 마치면 문제를 풀 수 있어요.</p>'}${qList('m2', !(ok && sd))}`);
+<h3>🗂 분류하기</h3>${ok ? '<p class="muted">각 카드가 어디에 속하는지 골라요.</p>' : (state.review ? '<p class="muted">각 카드가 어디에 속하는지 골라요.</p>' : '<p class="fb bad">예측하고 관측을 모두 마치면 분류할 수 있어요.</p>')}${cards}
+<h3>📝 탐사 보고서</h3>${ok && sd ? '' : (state.review ? '' : '<p class="fb bad">분류를 모두 마치면 문제를 풀 수 있어요.</p>')}${qList('m2', !(ok && sd))}`);
 }
 function viewM3() {
   const po = predOk('m3'), ok = po && seenAll('m3');
   return missionPage(2, '🌍 임무 3. 태양 활동과 지구', `<h3>🔭 관측하기</h3>${predBox('m3')}
 ${po ? checklist('m3') + '<p class="muted">화면 아래 <b>보기</b>에서 📈 흑점 수 변화와 🌍 지구에 미치는 영향을 바꿔 볼 수 있어요.</p>' : ''}
-<h3>📝 탐사 보고서</h3>${ok ? '' : '<p class="fb bad">예측하고 관측을 모두 마치면 문제를 풀 수 있어요.</p>'}${qList('m3', !ok)}`);
+<h3>📝 탐사 보고서</h3>${ok ? '' : (state.review ? '' : '<p class="fb bad">예측하고 관측을 모두 마치면 문제를 풀 수 있어요.</p>')}${qList('m3', !ok)}`);
 }
 function viewM4() {
   const [qs, recf] = QS.m4, rec = recf();
@@ -1988,9 +1989,9 @@ app.addEventListener('click', async e => {
   }
   else if (a === 'ans') {
     const m = t.dataset.m, i = +t.dataset.i, j = +t.dataset.j, [qs, recf] = QS[m], rec = recf(), q = qs[i];
-    if (m === 'm1' && !seenAll('m1')) return;
-    if (m === 'm2' && !(predOk('m2') && seenAll('m2') && sortDone())) return;
-    if (m === 'm3' && !(predOk('m3') && seenAll('m3'))) return;
+    if (!state.review && m === 'm1' && !seenAll('m1')) return;
+    if (!state.review && m === 'm2' && !(predOk('m2') && seenAll('m2') && sortDone())) return;
+    if (!state.review && m === 'm3' && !(predOk('m3') && seenAll('m3'))) return;
     const r = rec[i] || (rec[i] = { no: [] }); if (r.ok) return;
     if (j === q.a) { r.ok = true; ui.fb[m + i] = ''; }
     else { if (!r.no.includes(j)) r.no.push(j); ui.fb[m + i] = `🔎 다시 생각해 봐요.${q.h ? ' ' + esc(q.h) : ''}`; }
